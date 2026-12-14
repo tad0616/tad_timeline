@@ -15,6 +15,7 @@ Tad Timeline 3.1 (released on 2026-12-14)
 13. Fixed the display mode switch link in the admin area
 14. The JSON file is now written safely and the original is kept if writing fails
 15. The timeline interface language now follows the site language
+16. Redesigned frontend, backend, and block UI with Bootstrap-Table and high-contrast accessible styling
 
 Tad Timeline 3.0 (released on 2024-12-12)
 ====================================

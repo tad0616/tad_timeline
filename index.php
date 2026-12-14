@@ -64,6 +64,7 @@ switch ($op) {
 }
 
 /*-----------秀出結果區--------------*/
+tad_timeline_add_css();
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('now_op', $op);
 $xoopsTpl->assign('mode_url', XOOPS_URL . '/modules/tad_timeline/index.php');
@@ -96,7 +97,11 @@ function get_start_at_slide($def_timeline_sn = '')
         $have_content = true;
         $i++;
     }
+    $item_count = count($order);
     $xoopsTpl->assign('have_content', $have_content);
+    $xoopsTpl->assign('item_count', $item_count);
+    $xoopsTpl->assign('item_count_label', sprintf(_MD_TAD_TIMELINE_TOTAL_COUNT, $item_count));
+    $xoopsTpl->assign('is_admin_page', false);
 
     $FancyBox = new FancyBox('.media_image', '100%');
     $FancyBox->render(false);

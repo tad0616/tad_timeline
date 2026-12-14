@@ -16,7 +16,7 @@ $modversion['dirname'] = basename(__DIR__);
 
 //---模組狀態資訊---//
 $modversion['release_date'] = '2026-12-14';
-// release: 2026-12-14 v3.1
+// release: 2026-12-14 v3.1 ui
 $modversion['module_website_url'] = 'http://www.tad0616.net';
 $modversion['module_website_name'] = _MI_TAD_TIMELINE_AUTHOR_WEB;
 $modversion['module_status'] = 'release';

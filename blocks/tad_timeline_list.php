@@ -9,8 +9,13 @@ if (!class_exists('XoopsModules\Tadtools\Utility')) {
 function tad_timeline_list($options)
 {
     global $xoopsDB, $xoTheme;
-    $xoTheme->addStylesheet('modules/tad_timeline/class/timeline/timeline.css');
-    $xoTheme->addScript('modules/tad_timeline/class/timeline/timeline.js');
+    if ($xoTheme) {
+        $css_file = dirname(__DIR__) . '/css/module.css';
+        $css_ver = is_file($css_file) ? (int) filemtime($css_file) : 1;
+        $xoTheme->addStylesheet('modules/tad_timeline/css/module.css?v=' . $css_ver);
+        $xoTheme->addStylesheet('modules/tad_timeline/class/timeline/timeline.css');
+        $xoTheme->addScript('modules/tad_timeline/class/timeline/timeline.js');
+    }
 
     $have_content = false;
     $block['mode'] = $options[0] ?? 'timeline';

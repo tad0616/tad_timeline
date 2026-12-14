@@ -20,3 +20,5 @@ define('_MA_TAD_TIMELINE_JOSN_TEXT', 'Important Chronicle');
 define('_MA_TADTIMELI_PERM_TITLE', 'Important Chronicle Details');
 define('_MA_TADTIMELI_PERM_DESC', 'check the permissions you want to open to the group:');
 define('_MA_TADTIMELI_EDIT_EVENT', 'Add, edit, manage important Chronicle');
+define('_MA_TAD_TIMELINE_ADMIN_DESC', 'Manage timeline events and attachments; changes automatically sync the timeline data.');
+define('_MA_TAD_TIMELINE_PREFERENCES', 'Preferences');

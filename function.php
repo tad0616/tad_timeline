@@ -1,5 +1,6 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\TadUpFiles;
@@ -16,6 +17,42 @@ function tad_timeline_self_url()
     $page = false !== strpos($script, '/admin/') ? 'admin/main.php' : 'index.php';
 
     return XOOPS_URL . '/modules/tad_timeline/' . $page;
+}
+
+//判斷目前是否在後台頁面
+function tad_timeline_is_admin_page()
+{
+    $script = (string) Request::getString('SCRIPT_NAME', '', 'SERVER');
+
+    return false !== strpos($script, '/admin/');
+}
+
+//取得模組偏好設定網址
+function tad_timeline_pref_url()
+{
+    global $xoopsModule;
+    $mid = 0;
+    if ($xoopsModule && 'tad_timeline' === $xoopsModule->getVar('dirname')) {
+        $mid = (int) $xoopsModule->getVar('mid');
+    } else {
+        $moduleHandler = xoops_getHandler('module');
+        $module = $moduleHandler->getByDirname('tad_timeline');
+        $mid = $module ? (int) $module->getVar('mid') : 0;
+    }
+
+    return $mid ? XOOPS_URL . '/modules/system/admin.php?fct=preferences&op=showmod&mod=' . $mid : '';
+}
+
+//載入模組專屬 CSS（帶 filemtime 破快取參數）
+function tad_timeline_add_css()
+{
+    global $xoTheme;
+    if (!$xoTheme) {
+        return;
+    }
+    $css_file = __DIR__ . '/css/module.css';
+    $ver = is_file($css_file) ? (int) filemtime($css_file) : 1;
+    $xoTheme->addStylesheet('modules/tad_timeline/css/module.css?v=' . $ver);
 }
 
 //產生刪除確認的 JS（以 POST 送出並帶 XOOPS Token）
@@ -122,6 +159,8 @@ function tad_timeline_form($timeline_sn = '')
     $xoopsTpl->assign('token_form', $token_form);
     $xoopsTpl->assign('action', tad_timeline_self_url());
     $xoopsTpl->assign('next_op', $op);
+    $xoopsTpl->assign('is_admin_page', tad_timeline_is_admin_page());
+    $xoopsTpl->assign('cancel_url', tad_timeline_is_admin_page() ? tad_timeline_self_url() : tad_timeline_self_url() . '?op=list_tad_timeline');
 }
 
 //產生json檔
@@ -350,6 +389,8 @@ function delete_tad_timeline($timeline_sn = '')
 function list_tad_timeline()
 {
     global $xoopsDB, $xoopsTpl;
+    BootstrapTable::render(false, false, true);
+
     //判斷目前使用者是否有：發布權限
     $edit_event = Utility::power_chk('tad_timeline', 1);
     $xoopsTpl->assign('edit_event', $edit_event);
@@ -361,14 +402,7 @@ function list_tad_timeline()
 
     $TadUpFiles = new TadUpFiles('tad_timeline');
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_timeline') . '` ORDER BY `year`, `month`, `day`';
-
-    //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
-    $PageBar = Utility::getPageBar($sql, 20, 10);
-    $bar = $PageBar['bar'];
-    $sql = $PageBar['sql'];
-    $total = $PageBar['total'];
-
-    $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all_content = [];
     $i = 0;
@@ -399,7 +433,14 @@ function list_tad_timeline()
         $i++;
     }
 
-    $xoopsTpl->assign('bar', $bar);
+    $item_count = count($all_content);
+    $is_admin_page = tad_timeline_is_admin_page();
+
+    $xoopsTpl->assign('bar', '');
+    $xoopsTpl->assign('item_count', $item_count);
+    $xoopsTpl->assign('item_count_label', sprintf(_MD_TAD_TIMELINE_TOTAL_COUNT, $item_count));
+    $xoopsTpl->assign('is_admin_page', $is_admin_page);
+    $xoopsTpl->assign('pref_url', $is_admin_page ? tad_timeline_pref_url() : '');
     $xoopsTpl->assign('action', tad_timeline_self_url());
     $xoopsTpl->assign('edit_event', $edit_event);
     $xoopsTpl->assign('all_content', $all_content);

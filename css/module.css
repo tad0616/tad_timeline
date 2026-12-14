@@ -1,0 +1,572 @@
+@charset "UTF-8";
+
+/* ==========================================================================
+   Tad Timeline 模組專屬樣式（限定於 .mod-tad-timeline 命名空間，不污染全站佈景）
+   - 前台預設：soft-editorial（日系柔和極簡）＋ 暖陶棕紅（WCAG AAA ≥ 7:1）
+   - 後台覆寫：modern-clean（現代清爽行政）＋ 青黛深藍（WCAG AAA ≥ 7:1）
+   ========================================================================== */
+
+.mod-tad-timeline {
+  --mod-primary: #7c2d12;
+  --mod-primary-hover: #5c200c;
+  --mod-primary-soft: rgba(124, 45, 18, 0.08);
+  --mod-panel-bg: #faf7f5;
+  --mod-surface: #ffffff;
+  --mod-border: #e6dfd9;
+  --mod-border-subtle: #eee8e2;
+  --mod-text: #1f1b18;
+  --mod-muted: #574c47;
+  --mod-radius: 0.75rem;
+  --mod-radius-sm: 0.5rem;
+  --mod-success: #0f5132;
+  --mod-success-hover: #0a3b24;
+  --mod-warning: #ffc107;
+  --mod-warning-hover: #e0a800;
+  --mod-danger: #8b0000;
+  --mod-danger-hover: #6b0000;
+  --mod-hint: #7a2e0e;
+  --mod-line-height: 1.7;
+
+  color: var(--mod-text);
+  line-height: var(--mod-line-height);
+}
+
+/* 後台統一清爽風格（modern-clean ＋ 青黛深藍） */
+.mod-tad-timeline.mod-tad-timeline-admin {
+  --mod-primary: #0a3d91;
+  --mod-primary-hover: #08306f;
+  --mod-primary-soft: rgba(10, 61, 145, 0.08);
+  --mod-panel-bg: #f8f9fa;
+  --mod-surface: #ffffff;
+  --mod-border: #dee2e6;
+  --mod-border-subtle: #edf0f2;
+  --mod-text: #1e2329;
+  --mod-muted: #4d4d4d;
+  --mod-radius: 0.5rem;
+  --mod-radius-sm: 0.375rem;
+  --mod-line-height: 1.55;
+
+  padding-block: 0.5rem 2rem;
+}
+
+/* ==========================================================================
+   頁首工具列（左側標題與說明，右側快捷按鈕，不加多餘底線）
+   ========================================================================== */
+.mod-tad-timeline .mod-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.mod-tad-timeline .mod-page-title-group {
+  min-width: 0;
+}
+
+.mod-tad-timeline .mod-page-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--mod-text);
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+}
+
+.mod-tad-timeline .mod-page-subtitle {
+  margin: 0.3rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--mod-muted);
+  line-height: 1.5;
+}
+
+.mod-tad-timeline .mod-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   列表標題列（左側標題，右側筆數徽章，下方直接接表格不包 .card）
+   ========================================================================== */
+.mod-tad-timeline .mod-section-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.mod-tad-timeline .mod-section-title {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--mod-text);
+}
+
+.mod-tad-timeline .mod-count-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background-color: var(--mod-primary-soft);
+  color: var(--mod-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* ==========================================================================
+   無外框淺色圓角面板（表單、折疊新增區、空狀態、權限表單）
+   ========================================================================== */
+.mod-tad-timeline .mod-panel {
+  background-color: var(--mod-panel-bg);
+  border-radius: var(--mod-radius);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 0;
+}
+
+.mod-tad-timeline .mod-panel-title {
+  margin: 0 0 1rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--mod-primary);
+}
+
+.mod-tad-timeline .mod-empty-state {
+  background-color: var(--mod-panel-bg);
+  border-radius: var(--mod-radius);
+  padding: 3rem 1.5rem;
+  text-align: center;
+  margin-block: 1rem 1.5rem;
+}
+
+.mod-tad-timeline .mod-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 999px;
+  background-color: var(--mod-primary-soft);
+  color: var(--mod-primary);
+  font-size: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.mod-tad-timeline .mod-empty-text {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--mod-text);
+}
+
+/* ==========================================================================
+   時間軸展示舞台
+   ========================================================================== */
+.mod-tad-timeline .mod-timeline-stage {
+  background-color: var(--mod-surface);
+  border: 1px solid var(--mod-border);
+  border-radius: var(--mod-radius);
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  margin-bottom: 1.25rem;
+}
+
+.mod-tad-timeline .mod-timeline-canvas {
+  width: 100%;
+  height: 600px;
+}
+
+.mod-tad-timeline .mod-current-event-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background-color: var(--mod-panel-bg);
+  border-radius: var(--mod-radius-sm);
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.mod-tad-timeline .mod-current-event-info {
+  font-size: 0.9375rem;
+  color: var(--mod-text);
+  font-weight: 500;
+}
+
+.mod-tad-timeline .mod-current-event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* ==========================================================================
+   按鈕與無障礙 44x44 觸控目標（含防 XOOPS 後台全域樣式覆蓋）
+   ========================================================================== */
+.mod-tad-timeline .btn,
+.mod-tad-timeline a.btn,
+.mod-tad-timeline button.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.5rem 1rem;
+  line-height: 1.25;
+  font-weight: 600;
+  border-radius: var(--mod-radius-sm);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.mod-tad-timeline .btn.btn-sm,
+.mod-tad-timeline a.btn.btn-sm,
+.mod-tad-timeline button.btn.btn-sm {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.875rem;
+}
+
+.mod-tad-timeline .btn-mod-primary,
+.mod-tad-timeline a.btn-mod-primary,
+.mod-tad-timeline button.btn-mod-primary {
+  background-color: var(--mod-primary);
+  border: 1px solid var(--mod-primary);
+  color: #ffffff !important;
+}
+
+.mod-tad-timeline .btn-mod-primary:hover,
+.mod-tad-timeline .btn-mod-primary:focus-visible {
+  background-color: var(--mod-primary-hover);
+  border-color: var(--mod-primary-hover);
+  color: #ffffff !important;
+}
+
+.mod-tad-timeline .btn-mod-outline,
+.mod-tad-timeline a.btn-mod-outline,
+.mod-tad-timeline button.btn-mod-outline {
+  background-color: var(--mod-surface);
+  border: 1px solid var(--mod-primary);
+  color: var(--mod-primary) !important;
+}
+
+.mod-tad-timeline .btn-mod-outline:hover,
+.mod-tad-timeline .btn-mod-outline:focus-visible {
+  background-color: var(--mod-primary);
+  border-color: var(--mod-primary);
+  color: #ffffff !important;
+}
+
+.mod-tad-timeline .btn-mod-secondary,
+.mod-tad-timeline a.btn-mod-secondary,
+.mod-tad-timeline button.btn-mod-secondary {
+  background-color: var(--mod-surface);
+  border: 1px solid var(--mod-border);
+  color: var(--mod-text) !important;
+}
+
+.mod-tad-timeline .btn-mod-secondary:hover,
+.mod-tad-timeline .btn-mod-secondary:focus-visible {
+  background-color: var(--mod-panel-bg);
+  border-color: var(--mod-muted);
+  color: var(--mod-text) !important;
+}
+
+.mod-tad-timeline .btn-mod-success,
+.mod-tad-timeline a.btn-mod-success,
+.mod-tad-timeline button.btn-mod-success {
+  background-color: var(--mod-success);
+  border: 1px solid var(--mod-success);
+  color: #ffffff !important;
+}
+
+.mod-tad-timeline .btn-mod-success:hover,
+.mod-tad-timeline .btn-mod-success:focus-visible {
+  background-color: var(--mod-success-hover);
+  border-color: var(--mod-success-hover);
+  color: #ffffff !important;
+}
+
+.mod-tad-timeline .btn-mod-warning,
+.mod-tad-timeline a.btn-mod-warning,
+.mod-tad-timeline button.btn-mod-warning {
+  background-color: var(--mod-warning);
+  border: 1px solid #d39e00;
+  color: #1a1a1a !important;
+}
+
+.mod-tad-timeline .btn-mod-warning:hover,
+.mod-tad-timeline .btn-mod-warning:focus-visible {
+  background-color: var(--mod-warning-hover);
+  border-color: #b88a00;
+  color: #1a1a1a !important;
+}
+
+.mod-tad-timeline .btn-mod-danger,
+.mod-tad-timeline a.btn-mod-danger,
+.mod-tad-timeline button.btn-mod-danger {
+  background-color: var(--mod-danger);
+  border: 1px solid var(--mod-danger);
+  color: #ffffff !important;
+}
+
+.mod-tad-timeline .btn-mod-danger:hover,
+.mod-tad-timeline .btn-mod-danger:focus-visible {
+  background-color: var(--mod-danger-hover);
+  border-color: var(--mod-danger-hover);
+  color: #ffffff !important;
+}
+
+/* 覆蓋可能的 outline-dark 按鈕防白底白字 */
+.mod-tad-timeline a.btn.btn-outline-dark,
+.mod-tad-timeline button.btn.btn-outline-dark {
+  color: #1f1f1f !important;
+  border-color: #495057;
+  background-color: var(--mod-surface);
+}
+
+.mod-tad-timeline a.btn.btn-outline-dark:hover,
+.mod-tad-timeline button.btn.btn-outline-dark:hover {
+  color: #ffffff !important;
+  background-color: #212529;
+  border-color: #212529;
+}
+
+/* 高對比鍵盤焦點指示器（:focus-visible） */
+.mod-tad-timeline :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 3px solid var(--mod-primary);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   清爽低框線資料表與 Bootstrap-Table 樣式
+   ========================================================================== */
+.mod-tad-timeline .bootstrap-table .fixed-table-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.mod-tad-timeline .bootstrap-table .fixed-table-toolbar .search {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.mod-tad-timeline .bootstrap-table .fixed-table-toolbar .search input.search-input {
+  min-height: 44px;
+  border-radius: var(--mod-radius-sm);
+  border: 1px solid var(--mod-border);
+  padding: 0.45rem 0.85rem;
+  background-color: var(--mod-surface);
+  color: var(--mod-text);
+}
+
+.mod-tad-timeline .bootstrap-table .fixed-table-container {
+  border: 0 !important;
+  background-color: transparent;
+}
+
+.mod-tad-timeline .mod-table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--mod-surface);
+  margin-bottom: 0;
+}
+
+.mod-tad-timeline .mod-table thead th,
+.mod-tad-timeline .bootstrap-table .fixed-table-container .table thead th {
+  background-color: var(--mod-panel-bg);
+  color: var(--mod-text);
+  font-weight: 700;
+  border: 0 !important;
+  border-bottom: 2px solid var(--mod-border) !important;
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+}
+
+.mod-tad-timeline .mod-table tbody td,
+.mod-tad-timeline .bootstrap-table .fixed-table-container .table tbody td {
+  border: 0 !important;
+  border-bottom: 1px solid var(--mod-border-subtle) !important;
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+  color: var(--mod-text);
+}
+
+.mod-tad-timeline .mod-table tbody tr:hover td {
+  background-color: var(--mod-panel-bg);
+}
+
+.mod-tad-timeline .mod-date-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background-color: var(--mod-panel-bg);
+  color: var(--mod-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mod-tad-timeline .mod-event-link {
+  color: var(--mod-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.mod-tad-timeline .mod-event-link:hover,
+.mod-tad-timeline .mod-event-link:focus-visible {
+  color: var(--mod-primary-hover);
+  text-decoration: underline;
+}
+
+.mod-tad-timeline .mod-event-files {
+  margin-top: 0.4rem;
+}
+
+.mod-tad-timeline .mod-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Bootstrap-Table 分頁列對齊與按鈕高度 */
+.mod-tad-timeline .bootstrap-table .fixed-table-pagination {
+  padding-top: 0.75rem;
+}
+
+.mod-tad-timeline .bootstrap-table .fixed-table-pagination .pagination-info {
+  color: var(--mod-muted);
+  font-size: 0.875rem;
+}
+
+.mod-tad-timeline .bootstrap-table .fixed-table-pagination .page-link {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mod-primary);
+  border-color: var(--mod-border);
+}
+
+.mod-tad-timeline .bootstrap-table .fixed-table-pagination .page-item.active .page-link {
+  background-color: var(--mod-primary);
+  border-color: var(--mod-primary);
+  color: #ffffff;
+}
+
+/* 捲動容器（區塊或窄容器表格） */
+.mod-tad-timeline .mod-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* ==========================================================================
+   表單樣式
+   ========================================================================== */
+.mod-tad-timeline .mod-form .col-form-label {
+  font-weight: 600;
+  color: var(--mod-text);
+}
+
+.mod-tad-timeline .mod-form .form-control {
+  min-height: 44px;
+  border-color: var(--mod-border);
+  border-radius: var(--mod-radius-sm);
+  color: var(--mod-text);
+  background-color: var(--mod-surface);
+}
+
+.mod-tad-timeline .mod-form textarea.form-control {
+  min-height: 110px;
+}
+
+.mod-tad-timeline .mod-form .input-group-text {
+  background-color: var(--mod-surface);
+  border-color: var(--mod-border);
+  color: var(--mod-muted);
+  font-weight: 600;
+}
+
+.mod-tad-timeline .mod-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* ==========================================================================
+   後台權限表單美化（XoopsGroupPermForm）
+   ========================================================================== */
+.mod-tad-timeline .mod-perm-panel table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: var(--mod-surface);
+  border-radius: var(--mod-radius-sm);
+  overflow: hidden;
+}
+
+.mod-tad-timeline .mod-perm-panel th,
+.mod-tad-timeline .mod-perm-panel td {
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--mod-border-subtle);
+  vertical-align: middle;
+}
+
+.mod-tad-timeline .mod-perm-panel th {
+  background-color: var(--mod-panel-bg);
+  color: var(--mod-text);
+  font-weight: 700;
+}
+
+.mod-tad-timeline .mod-perm-panel input[type="submit"],
+.mod-tad-timeline .mod-perm-panel input[type="reset"] {
+  min-height: 44px;
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--mod-radius-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mod-tad-timeline .mod-perm-panel input[type="submit"] {
+  background-color: var(--mod-primary);
+  border: 1px solid var(--mod-primary);
+  color: #ffffff;
+}
+
+.mod-tad-timeline .mod-perm-panel input[type="submit"]:hover {
+  background-color: var(--mod-primary-hover);
+}
+
+.mod-tad-timeline .mod-perm-panel input[type="reset"] {
+  background-color: var(--mod-surface);
+  border: 1px solid var(--mod-border);
+  color: var(--mod-text);
+}
+
+@media (max-width: 767.98px) {
+  .mod-tad-timeline .mod-panel {
+    padding: 1rem;
+  }
+
+  .mod-tad-timeline .mod-timeline-canvas {
+    height: 480px;
+  }
+}

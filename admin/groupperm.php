@@ -36,6 +36,9 @@ foreach ($item_list as $item_id => $item_name) {
     $formi->addItem($item_id, $item_name);
 }
 
-echo $formi->render();
+$xoopsTpl->assign('permission_content', $formi->render());
+$xoopsTpl->assign('perm_page_title', $perm_page_title);
+$xoopsTpl->assign('perm_desc', $perm_desc);
+$xoopsTpl->assign('pref_url', tad_timeline_pref_url());
 $xoopsTpl->assign('now_op', 'tad_timeline_groupperm');
 require_once __DIR__ . '/footer.php';
