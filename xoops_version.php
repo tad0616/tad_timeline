@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = _MI_TAD_TIMELINE_NAME;
 // $modversion['version'] = '2.0';
-$modversion['version'] = $_SESSION['xoops_version'] >= 20511 ? '3.0.0-Stable' : '3.0';
+$modversion['version'] = ($_SESSION['xoops_version'] ?? 0) >= 20511 ? '3.1.0-Stable' : '3.1';
 $modversion['description'] = _MI_TAD_TIMELINE_DESC;
 $modversion['author'] = _MI_TAD_TIMELINE_AUTHOR;
 $modversion['credits'] = _MI_TAD_TIMELINE_CREDITS;
@@ -21,8 +21,8 @@ $modversion['module_website_name'] = _MI_TAD_TIMELINE_AUTHOR_WEB;
 $modversion['module_status'] = 'release';
 $modversion['author_website_url'] = 'http://www.tad0616.net';
 $modversion['author_website_name'] = _MI_TAD_TIMELINE_AUTHOR_WEB;
-$modversion['min_php'] = '5.4';
-$modversion['min_xoops'] = '2.5.10';
+$modversion['min_php'] = '8.3';
+$modversion['min_xoops'] = '2.5.11';
 
 //---paypal資訊---//
 $modversion['paypal'] = [
@@ -46,7 +46,7 @@ $modversion['tables'] = ['tad_timeline', 'tad_timeline_files_center'];
 
 //---搜尋設定---//
 $modversion['hasSearch'] = 1;
-$modversion['search']['file'] = 'include/tad_timeline_search.php';
+$modversion['search']['file'] = 'include/events_search.php';
 $modversion['search']['func'] = 'tad_timeline_search';
 
 //---管理介面設定---//

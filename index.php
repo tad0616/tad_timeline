@@ -1,7 +1,6 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadtools\FancyBox;
-use XoopsModules\Tadtools\SweetAlert;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
@@ -53,7 +52,7 @@ switch ($op) {
         break;
 
     default:
-        if ('list' === $xoopsModuleConfig['default_display_mode'] && empty($timeline_sn)) {
+        if ('list' === ($xoopsModuleConfig['default_display_mode'] ?? '') && empty($timeline_sn)) {
             header("location: {$_SERVER['PHP_SELF']}?op=list_tad_timeline");
             exit;
         }
@@ -67,6 +66,7 @@ switch ($op) {
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
 $xoopsTpl->assign('now_op', $op);
+$xoopsTpl->assign('mode_url', XOOPS_URL . '/modules/tad_timeline/index.php');
 require_once XOOPS_ROOT_PATH . '/footer.php';
 
 /*-----------功能函數區--------------*/
@@ -82,13 +82,7 @@ function get_start_at_slide($def_timeline_sn = '')
     $xoopsTpl->assign('edit_event', $edit_event);
     if ($edit_event) {
         tad_timeline_form();
-
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render(
-            'delete_tad_timeline_func',
-            "{$_SERVER['PHP_SELF']}?op=delete_tad_timeline&timeline_sn=",
-            'timeline_sn'
-        );
+        tad_timeline_delete_js();
     }
 
     $sql = 'SELECT `timeline_sn` FROM `' . $xoopsDB->prefix('tad_timeline') . '` ORDER BY `year`, `month`, `day`';
@@ -106,11 +100,21 @@ function get_start_at_slide($def_timeline_sn = '')
 
     $FancyBox = new FancyBox('.media_image', '100%');
     $FancyBox->render(false);
-    if (empty($def_timeline_sn)) {
-        $xoopsTpl->assign('start_at_slide', 1);
+    $xoopsTpl->assign('timeline_lang', tad_timeline_lang());
 
-        return;
+    //目前指定的事件（供時間軸下方的編輯／刪除按鈕使用，不與表單的 timeline_sn 共用）
+    $current_sn = 0;
+    $current_headline = '';
+    $def_timeline_sn = (int) $def_timeline_sn;
+    if ($edit_event && $def_timeline_sn && isset($order[$def_timeline_sn])) {
+        $current = get_tad_timeline($def_timeline_sn);
+        if ($current && tad_timeline_can_edit($current['timeline_uid'])) {
+            $current_sn = $def_timeline_sn;
+            $current_headline = (string) $current['text_headline'];
+        }
     }
-    $xoopsTpl->assign('start_at_slide', $order[$def_timeline_sn]);
-    // Utility::add_migrate();
+    $xoopsTpl->assign('current_sn', $current_sn);
+    $xoopsTpl->assign('current_headline', $current_headline);
+
+    $xoopsTpl->assign('start_at_slide', $order[$def_timeline_sn] ?? 1);
 }

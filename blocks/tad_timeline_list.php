@@ -13,8 +13,8 @@ function tad_timeline_list($options)
     $xoTheme->addScript('modules/tad_timeline/class/timeline/timeline.js');
 
     $have_content = false;
-    $block['mode'] = $options[0];
-    if ('list' === $options[0]) {
+    $block['mode'] = $options[0] ?? 'timeline';
+    if ('list' === $block['mode']) {
         $myts = \MyTextSanitizer::getInstance();
         $TadUpFiles = new TadUpFiles('tad_timeline');
 
@@ -44,7 +44,7 @@ function tad_timeline_list($options)
             $all_content[$i]['day'] = $day;
             $all_content[$i]['text_headline'] = $text_headline;
             $all_content[$i]['text_text'] = $text_text;
-            $all_content[$i]['timeline_uid'] = $uid_name;
+            $all_content[$i]['timeline_uid'] = $timeline_uid;
             $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
             $show_files = $TadUpFiles->show_files('up_timeline_sn', true, 'small', true, false, null, null, false);
             $all_content[$i]['list_file'] = $show_files;
@@ -68,6 +68,9 @@ function tad_timeline_list($options)
 
     }
     $block['have_content'] = $have_content;
+    //TimelineJS 使用的語系代碼
+    $langcode = defined('_LANGCODE') ? strtolower((string) _LANGCODE) : '';
+    $block['timeline_lang'] = 0 === strpos($langcode, 'zh') ? 'zh-tw' : 'en';
 
     return $block;
 }
@@ -81,28 +84,32 @@ function tad_timeline_list_edit($options)
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $opt = '';
+    $def_sn = (int) ($options[1] ?? 0);
     while (list($timeline_sn, $year, $month, $day, $text_headline) = $xoopsDB->fetchRow($result)) {
-        $selected = $options[1] == $timeline_sn ? 'selected' : '';
+        $selected = $def_sn === (int) $timeline_sn ? 'selected' : '';
+        $year = htmlspecialchars((string) $year, ENT_QUOTES, 'UTF-8');
+        $text_headline = htmlspecialchars((string) $text_headline, ENT_QUOTES, 'UTF-8');
         $opt .= "<option value='{$timeline_sn}' $selected>{$year} {$text_headline}</option>";
     }
 
     //"顯示模式"預設值
-    $checked_0_0 = ('timeline' === $options[0]) ? 'checked' : '';
-    $checked_0_1 = ('list' === $options[0]) ? 'checked' : '';
+    $mode = $options[0] ?? 'timeline';
+    $checked_0_0 = ('timeline' === $mode) ? 'checked' : '';
+    $checked_0_1 = ('list' === $mode) ? 'checked' : '';
 
     $form = "
     <ol class='my-form'>
         <li class='my-row'>
-            <lable class='my-label'>" . _MB_TAD_TIMELINE_LIST_OPT0 . "</lable>
-            <div class='my-content'>
-                <input type='radio' name='options[0]' value='timeline' $checked_0_0> " . _MB_TAD_TIMELINE_LIST_OPT0_VAL0 . "
-                <input type='radio' name='options[0]' value='list' $checked_0_1> " . _MB_TAD_TIMELINE_LIST_OPT0_VAL1 . "
+            <span class='my-label' id='tad_timeline_opt0_label'>" . _MB_TAD_TIMELINE_LIST_OPT0 . "</span>
+            <div class='my-content' role='radiogroup' aria-labelledby='tad_timeline_opt0_label'>
+                <label><input type='radio' name='options[0]' value='timeline' $checked_0_0> " . _MB_TAD_TIMELINE_LIST_OPT0_VAL0 . "</label>
+                <label><input type='radio' name='options[0]' value='list' $checked_0_1> " . _MB_TAD_TIMELINE_LIST_OPT0_VAL1 . "</label>
             </div>
         </li>
         <li class='my-row'>
-            <lable class='my-label'>" . _MB_TAD_TIMELINE_LIST_OPT1 . "</lable>
+            <label class='my-label' for='tad_timeline_opt1'>" . _MB_TAD_TIMELINE_LIST_OPT1 . "</label>
             <div class='my-content'>
-                <select name='options[1]' class='my-input'>
+                <select name='options[1]' id='tad_timeline_opt1' class='my-input'>
                 {$opt}
                 </select>
             </div>

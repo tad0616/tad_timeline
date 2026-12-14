@@ -1,13 +1,14 @@
 CREATE TABLE `tad_timeline` (
   `timeline_sn` smallint(6) unsigned NOT NULL auto_increment COMMENT '事件編號',
-  `year` year NOT NULL default '0000' COMMENT '事件年',
+  `year` char(4) NOT NULL default '0000' COMMENT '事件年',
   `month` tinyint(3) unsigned NOT NULL default '0' COMMENT '事件月',
   `day` tinyint(3) unsigned NOT NULL default '0' COMMENT '事件日',
   `text_headline` varchar(255) NOT NULL default '' COMMENT '事件標題',
   `text_text` text NOT NULL COMMENT '事件說明',
   `timeline_uid` mediumint(9) unsigned NOT NULL default '0' COMMENT '發布者',
-PRIMARY KEY  (`timeline_sn`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+PRIMARY KEY  (`timeline_sn`),
+KEY `event_date` (`year`, `month`, `day`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 CREATE TABLE `tad_timeline_files_center` (
@@ -27,6 +28,6 @@ CREATE TABLE `tad_timeline_files_center` (
   `upload_date` datetime NOT NULL COMMENT '上傳時間',
   `uid` mediumint(8) unsigned NOT NULL default 0 COMMENT '上傳者',
   `tag` varchar(255) NOT NULL default '' COMMENT '註記',
-  PRIMARY KEY (`files_sn`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
-
+  PRIMARY KEY (`files_sn`),
+  KEY `col_name_sn` (`col_name`(100), `col_sn`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

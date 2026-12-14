@@ -1,6 +1,7 @@
 <?php
+use Xmf\Request;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 
@@ -8,18 +9,72 @@ use XoopsModules\Tadtools\Utility;
  * @param string $timeline_sn
  */
 
+//取得目前操作頁面的固定網址（不使用 PHP_SELF，避免路徑注入）
+function tad_timeline_self_url()
+{
+    $script = (string) Request::getString('SCRIPT_NAME', '', 'SERVER');
+    $page = false !== strpos($script, '/admin/') ? 'admin/main.php' : 'index.php';
+
+    return XOOPS_URL . '/modules/tad_timeline/' . $page;
+}
+
+//產生刪除確認的 JS（以 POST 送出並帶 XOOPS Token）
+function tad_timeline_delete_js()
+{
+    $token = $GLOBALS['xoopsSecurity']->createToken();
+    $SweetAlert2 = new SweetAlert2();
+    $SweetAlert2->setVar('method', 'post');
+    $SweetAlert2->render(
+        'delete_tad_timeline_func',
+        tad_timeline_self_url() . '?op=delete_tad_timeline&XOOPS_TOKEN_REQUEST=' . $token . '&timeline_sn=',
+        'timeline_sn'
+    );
+}
+
+//檢查表單送出的 XOOPS Token
+function tad_timeline_check_token()
+{
+    if (!$GLOBALS['xoopsSecurity']->check()) {
+        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
+        redirect_header(tad_timeline_self_url(), 3, $error);
+    }
+}
+
+//讀取並驗證事件表單欄位
+function tad_timeline_post_data()
+{
+    //year 欄位為 char(4) 且以字串排序，一律補足 4 位數（例：500 → 0500）
+    $year = Request::getInt('year', 0, 'POST');
+    if ($year < 0 || $year > 9999) {
+        $year = 0;
+    }
+    $month = Request::getInt('month', 0, 'POST');
+    $month = ($month >= 1 && $month <= 12) ? $month : 0;
+    $day = Request::getInt('day', 0, 'POST');
+    $day = ($day >= 1 && $day <= 31) ? $day : 0;
+
+    return [
+        'timeline_sn' => Request::getInt('timeline_sn', 0, 'POST'),
+        'year' => sprintf('%04d', $year),
+        'month' => $month,
+        'day' => $day,
+        'text_headline' => Request::getString('text_headline', '', 'POST'),
+        'text_text' => Request::getText('text_text', '', 'POST'),
+    ];
+}
+
 //tad_timeline編輯表單
 function tad_timeline_form($timeline_sn = '')
 {
     global $xoopsTpl, $xoopsUser;
     $edit_event = Utility::power_chk('tad_timeline', 1);
     if (!$edit_event) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        redirect_header(tad_timeline_self_url(), 3, _TAD_PERMISSION_DENIED);
     }
 
-    //抓取預設值
+    //抓取預設值（編輯既有事件須為管理員或發布者本人）
     if (!empty($timeline_sn)) {
-        $DBV = get_tad_timeline($timeline_sn);
+        $DBV = tad_timeline_chk_owner($timeline_sn);
     } else {
         $DBV = [];
     }
@@ -65,7 +120,7 @@ function tad_timeline_form($timeline_sn = '')
     $token = new \XoopsFormHiddenToken();
     $token_form = $token->render();
     $xoopsTpl->assign('token_form', $token_form);
-    $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+    $xoopsTpl->assign('action', tad_timeline_self_url());
     $xoopsTpl->assign('next_op', $op);
 }
 
@@ -116,10 +171,57 @@ function mk_json()
     }
     $json_code = json_encode($json, 256);
 
+    //先寫入暫存檔再改名取代，寫入失敗時保留原本的 JSON
     $file = XOOPS_ROOT_PATH . '/uploads/tad_timeline/tad_timeline.json';
-    if (!file_put_contents($file, $json_code)) {
-        redirect_header('index.php', 3, _MD_TAD_TIMELINE_JSON_ERROR);
+    $tmp_file = $file . '.tmp';
+    if (false === file_put_contents($tmp_file, $json_code) || !rename($tmp_file, $file)) {
+        if (file_exists($tmp_file)) {
+            unlink($tmp_file);
+        }
+        redirect_header(tad_timeline_self_url(), 3, _MD_TAD_TIMELINE_JSON_ERROR);
     }
+}
+
+//判斷目前使用者能否修改或刪除某筆事件（模組管理員或發布者本人）
+function tad_timeline_can_edit($timeline_uid = 0)
+{
+    global $xoopsUser, $xoopsModule;
+    if (!$xoopsUser || !Utility::power_chk('tad_timeline', 1)) {
+        return false;
+    }
+
+    $mid = 0;
+    if ($xoopsModule && 'tad_timeline' === $xoopsModule->getVar('dirname')) {
+        $mid = (int) $xoopsModule->getVar('mid');
+    } else {
+        $moduleHandler = xoops_getHandler('module');
+        $module = $moduleHandler->getByDirname('tad_timeline');
+        $mid = $module ? (int) $module->getVar('mid') : 0;
+    }
+    if ($mid && $xoopsUser->isAdmin($mid)) {
+        return true;
+    }
+
+    return (int) $timeline_uid === (int) $xoopsUser->uid();
+}
+
+//檢查能否修改某筆事件，不行就導回
+function tad_timeline_chk_owner($timeline_sn = 0)
+{
+    $data = get_tad_timeline((int) $timeline_sn);
+    if (empty($data) || !tad_timeline_can_edit($data['timeline_uid'])) {
+        redirect_header(tad_timeline_self_url(), 3, _TAD_PERMISSION_DENIED);
+    }
+
+    return $data;
+}
+
+//TimelineJS 使用的語系代碼
+function tad_timeline_lang()
+{
+    $langcode = defined('_LANGCODE') ? strtolower((string) _LANGCODE) : '';
+
+    return 0 === strpos($langcode, 'zh') ? 'zh-tw' : 'en';
 }
 
 //以流水號取得某筆tad_timeline資料
@@ -145,23 +247,20 @@ function insert_tad_timeline()
     global $xoopsDB, $xoopsUser;
     $edit_event = Utility::power_chk('tad_timeline', 1);
     if (!$edit_event) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        redirect_header(tad_timeline_self_url(), 3, _TAD_PERMISSION_DENIED);
     }
 
     //取得使用者編號
-    $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
+    $uid = ($xoopsUser) ? (int) $xoopsUser->uid() : 0;
     //XOOPS表單安全檢查
-    if ($_SERVER['SERVER_ADDR'] != '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
-        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
-        redirect_header($_SERVER['PHP_SELF'], 3, $error);
-    }
+    tad_timeline_check_token();
 
-    $timeline_sn = (int) $_POST['timeline_sn'];
-    $year = (string) $_POST['year'];
-    $month = (int) $_POST['month'];
-    $day = (int) $_POST['day'];
-    $text_headline = (string) $_POST['text_headline'];
-    $text_text = (string) $_POST['text_text'];
+    $data = tad_timeline_post_data();
+    $year = $data['year'];
+    $month = $data['month'];
+    $day = $data['day'];
+    $text_headline = $data['text_headline'];
+    $text_text = $data['text_text'];
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_timeline') . '` ( `year`, `month`, `day`, `text_headline`, `text_text`, `timeline_uid` ) VALUES( ?, ?, ?, ?, ?, ? )';
     Utility::query($sql, 'siissi', [$year, $month, $day, $text_headline, $text_text, $uid]) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -183,26 +282,28 @@ function update_tad_timeline($timeline_sn = '')
     global $xoopsDB;
     $edit_event = Utility::power_chk('tad_timeline', 1);
     if (!$edit_event) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        redirect_header(tad_timeline_self_url(), 3, _TAD_PERMISSION_DENIED);
     }
 
-    //取得使用者編號
-    $uid = ($xoopsUser) ? $xoopsUser->uid() : '';
     //XOOPS表單安全檢查
-    if ($_SERVER['SERVER_ADDR'] != '127.0.0.1' && !$GLOBALS['xoopsSecurity']->check()) {
-        $error = implode('<br>', $GLOBALS['xoopsSecurity']->getErrors());
-        redirect_header($_SERVER['PHP_SELF'], 3, $error);
+    tad_timeline_check_token();
+
+    $data = tad_timeline_post_data();
+    $timeline_sn = $data['timeline_sn'];
+    $year = $data['year'];
+    $month = $data['month'];
+    $day = $data['day'];
+    $text_headline = $data['text_headline'];
+    $text_text = $data['text_text'];
+    if (empty($timeline_sn)) {
+        redirect_header(tad_timeline_self_url(), 3, _TAD_PERMISSION_DENIED);
     }
+    //須為管理員或發布者本人
+    tad_timeline_chk_owner($timeline_sn);
 
-    $timeline_sn = (int) $_POST['timeline_sn'];
-    $year = (string) $_POST['year'];
-    $month = (int) $_POST['month'];
-    $day = (int) $_POST['day'];
-    $text_headline = (string) $_POST['text_headline'];
-    $text_text = (string) $_POST['text_text'];
-
-    $sql = 'UPDATE `' . $xoopsDB->prefix('tad_timeline') . '` SET `year` = ?, `month` = ?, `day` = ?, `text_headline` = ?, `text_text` = ?, `timeline_uid` = ? WHERE `timeline_sn` = ?';
-    Utility::query($sql, 'siissii', [$year, $month, $day, $text_headline, $text_text, $uid, $timeline_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    //保留原發布者，不因他人編輯而改變
+    $sql = 'UPDATE `' . $xoopsDB->prefix('tad_timeline') . '` SET `year` = ?, `month` = ?, `day` = ?, `text_headline` = ?, `text_text` = ? WHERE `timeline_sn` = ?';
+    Utility::query($sql, 'siissi', [$year, $month, $day, $text_headline, $text_text, $timeline_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $TadUpFiles = new TadUpFiles('tad_timeline');
     $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
@@ -219,12 +320,21 @@ function delete_tad_timeline($timeline_sn = '')
     global $xoopsDB;
     $edit_event = Utility::power_chk('tad_timeline', 1);
     if (!$edit_event) {
-        redirect_header($_SERVER['PHP_SELF'], 3, _TAD_PERMISSION_DENIED);
+        redirect_header(tad_timeline_self_url(), 3, _TAD_PERMISSION_DENIED);
     }
 
+    //刪除只接受 POST，並驗證 XOOPS Token
+    if ('POST' !== Request::getMethod()) {
+        redirect_header(tad_timeline_self_url(), 3, _TAD_PERMISSION_DENIED);
+    }
+    tad_timeline_check_token();
+
+    $timeline_sn = (int) $timeline_sn;
     if (empty($timeline_sn)) {
         return;
     }
+    //須為管理員或發布者本人
+    tad_timeline_chk_owner($timeline_sn);
 
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_timeline') . '` WHERE `timeline_sn` = ?';
     Utility::query($sql, 'i', [$timeline_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -245,13 +355,7 @@ function list_tad_timeline()
     $xoopsTpl->assign('edit_event', $edit_event);
     if ($edit_event) {
         tad_timeline_form();
-
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render(
-            'delete_tad_timeline_func',
-            "{$_SERVER['PHP_SELF']}?op=delete_tad_timeline&timeline_sn=",
-            'timeline_sn'
-        );
+        tad_timeline_delete_js();
     }
     $myts = \MyTextSanitizer::getInstance();
 
@@ -287,29 +391,18 @@ function list_tad_timeline()
         $all_content[$i]['day'] = $day;
         $all_content[$i]['text_headline'] = $text_headline;
         $all_content[$i]['text_text'] = $text_text;
-        $all_content[$i]['timeline_uid'] = isset($uid_name) ? $uid_name : '';
+        $all_content[$i]['timeline_uid'] = $timeline_uid;
+        $all_content[$i]['can_edit'] = $edit_event && tad_timeline_can_edit($timeline_uid);
         $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
         $show_files = $TadUpFiles->show_files('up_timeline_sn', true, 'small', true, false, null, null, false);
         $all_content[$i]['list_file'] = $show_files;
         $i++;
     }
 
-    $edit_event = Utility::power_chk('tad_timeline', 1);
-    if ($edit_event) {
-
-        $SweetAlert = new SweetAlert();
-        $SweetAlert->render(
-            'delete_tad_timeline_func',
-            "{$_SERVER['PHP_SELF']}?op=delete_tad_timeline&timeline_sn=",
-            'timeline_sn'
-        );
-    }
-
     $xoopsTpl->assign('bar', $bar);
-//    $xoopsTpl->assign('delete_tad_timeline_func', $delete_tad_timeline_func);
-    //    $xoopsTpl->assign('delete_tad_timeline_func', "{$_SERVER['PHP_SELF']}?op=delete_tad_timeline&timeline_sn=");
-    $xoopsTpl->assign('action', $_SERVER['PHP_SELF']);
+    $xoopsTpl->assign('action', tad_timeline_self_url());
     $xoopsTpl->assign('edit_event', $edit_event);
     $xoopsTpl->assign('all_content', $all_content);
     $xoopsTpl->assign('now_op', 'list_tad_timeline');
+    $xoopsTpl->assign('mode_url', XOOPS_URL . '/modules/tad_timeline/index.php');
 }

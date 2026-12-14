@@ -24,3 +24,5 @@ define('_MD_TAD_TIMELINE_TIMELINE_MODE', 'Timeline mode');
 
 define('_MD_TAD_TIMELINE_EMPTY', 'No information');
 define('_MD_TAD_TIMELINE_JSON_ERROR', 'Json write failed (please check if there is write permission)');
+define('_MD_TAD_TIMELINE_LIST_EVENT', 'Event list');
+define('_MD_TAD_TIMELINE_EDIT_EVENT', 'Edit event');

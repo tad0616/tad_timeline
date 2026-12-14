@@ -23,3 +23,4 @@ define('_MB_TAD_TIMELINE_LIST_OPT0_VAL1', 'list');
 define('_MB_TAD_TIMELINE_LIST_OPT1', 'default event');
 define('_MB_TAD_TIMELINE_EVENT_DATE', 'event date');
 define('_MB_TAD_TIMELINE_TEXT_HEADLINE', 'event title');
+define('_MB_TAD_TIMELINE_LIST_CAPTION', 'Event list');

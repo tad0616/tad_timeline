@@ -1,12 +1,13 @@
 <{if $block.have_content|default:false}>
   <{if $block.mode!="timeline"}>
   <table class="table table-striped table-bordered table-hover">
+    <caption class="visually-hidden"><{$smarty.const._MB_TAD_TIMELINE_LIST_CAPTION}></caption>
     <thead>
-      <tr class="info">
-        <th>
+      <tr class="table-info">
+        <th scope="col">
           <{$smarty.const._MB_TAD_TIMELINE_EVENT_DATE}>
         </th>
-        <th>
+        <th scope="col">
           <!--事件標題-->
           <{$smarty.const._MB_TAD_TIMELINE_TEXT_HEADLINE}>
         </th>
@@ -33,23 +34,17 @@
 
     <!-- BEGIN TimelineJS -->
     <div id="my-timeline-block" style="width: 100%; height: 600px"></div>
-    <script type="text/javascript">
+    <script>
         var additionalOptions = {
           start_at_end: false,
           default_bg_color: {r:255, g:255, b:255},
           start_at_slide: <{$block.start_at_slide|default:0}>,
-          language: 'zh-tw'
+          language: '<{$block.timeline_lang|default:'zh-tw'|escape:'javascript'}>'
         }
 
         window.timeline = new TL.Timeline('my-timeline-block','<{$xoops_url}>/uploads/tad_timeline/tad_timeline.json',
         additionalOptions);
     </script>
     <!-- END TimelineJS -->
-
-    <div class="row">
-      <div class="col-md-12">
-        <div id="my-timeline-block"></div>
-      </div>
-    </div>
   <{/if}>
 <{/if}>

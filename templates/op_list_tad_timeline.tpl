@@ -1,22 +1,18 @@
+<h2 class="visually-hidden"><{$smarty.const._MD_TAD_TIMELINE_LIST_EVENT}></h2>
 <{if $all_content|default:false}>
-  <{if $edit_event|default:false}>
-    <{$delete_tad_timeline_func|default:''}>
-  <{/if}>
-
-  <div id="tad_timeline_save_msg"></div>
-
   <table class="table table-striped table-bordered table-hover">
+    <caption class="visually-hidden"><{$smarty.const._MD_TAD_TIMELINE_LIST_EVENT}></caption>
     <thead>
-      <tr class="info">
-        <th>
+      <tr class="table-info">
+        <th scope="col">
           <{$smarty.const._MD_TAD_TIMELINE_EVENT_DATE}>
         </th>
-        <th>
+        <th scope="col">
           <!--事件標題-->
           <{$smarty.const._MD_TAD_TIMELINE_TEXT_HEADLINE}>
         </th>
         <{if $edit_event|default:false}>
-          <th><{$smarty.const._TAD_FUNCTION}></th>
+          <th scope="col"><{$smarty.const._TAD_FUNCTION}></th>
         <{/if}>
       </tr>
     </thead>
@@ -36,9 +32,11 @@
           </td>
 
           <{if $edit_event|default:false}>
-            <td nowrap="nowrap">
-              <a href="javascript:delete_tad_timeline_func(<{$data.timeline_sn}>);" class="btn btn-sm btn-xs btn-danger"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}></a>
-              <a href="<{$xoops_url}>/modules/tad_timeline/index.php?op=tad_timeline_form&timeline_sn=<{$data.timeline_sn}>" class="btn btn-sm btn-xs btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i>  <{$smarty.const._TAD_EDIT}></a>
+            <td class="text-nowrap">
+              <{if $data.can_edit|default:false}>
+                <button type="button" class="btn btn-sm btn-danger" onclick="delete_tad_timeline_func(<{$data.timeline_sn}>);"><i class="fa fa-trash" aria-hidden="true"></i> <{$smarty.const._TAD_DEL}><span class="visually-hidden">：<{$data.text_headline}></span></button>
+                <a href="<{$xoops_url}>/modules/tad_timeline/index.php?op=tad_timeline_form&amp;timeline_sn=<{$data.timeline_sn}>" class="btn btn-sm btn-warning"><i class="fa fa-pencil" aria-hidden="true"></i> <{$smarty.const._TAD_EDIT}><span class="visually-hidden">：<{$data.text_headline}></span></a>
+              <{/if}>
             </td>
           <{/if}>
         </tr>
@@ -47,7 +45,9 @@
   </table>
   <{$bar|default:''}>
 <{else}>
-  <div class="jumbotron bg-light p-5 rounded-lg m-3 text-center">
-    <h1><{$smarty.const._MD_TAD_TIMELINE_EMPTY}></h1>
+  <div class="bg-light p-5 rounded-3 m-3 text-center">
+    <p class="fs-3 mb-0"><{$smarty.const._MD_TAD_TIMELINE_EMPTY}></p>
   </div>
 <{/if}>
+
+<{include file="$xoops_rootpath/modules/tad_timeline/templates/op_tad_timeline_tools.tpl"}>

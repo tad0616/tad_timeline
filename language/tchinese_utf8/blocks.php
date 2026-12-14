@@ -23,3 +23,4 @@ define('_MB_TAD_TIMELINE_LIST_OPT0_VAL1', '列表');
 define('_MB_TAD_TIMELINE_LIST_OPT1', '預設事件');
 define('_MB_TAD_TIMELINE_EVENT_DATE', '事件日期');
 define('_MB_TAD_TIMELINE_TEXT_HEADLINE', '事件標題');
+define('_MB_TAD_TIMELINE_LIST_CAPTION', '重要紀事列表');
