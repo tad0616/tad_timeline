@@ -1,5 +1,5 @@
 <?php
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
 use XoopsModules\Tadtools\Utility;
 if (!class_exists('XoopsModules\Tadtools\Utility')) {
     require XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
@@ -21,7 +21,8 @@ function tad_timeline_list($options)
     $block['mode'] = $options[0] ?? 'timeline';
     if ('list' === $block['mode']) {
         $myts = \MyTextSanitizer::getInstance();
-        $TadUpFiles = new TadUpFiles('tad_timeline');
+        //區塊可能放在首頁，TadTools 版本不足時只是不顯示附件
+        $attachments = class_exists(TadFiles::class) ? TadFiles::module('tad_timeline') : null;
 
         $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_timeline') . '` ORDER BY `year`, `month`, `day`';
         $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
@@ -50,9 +51,7 @@ function tad_timeline_list($options)
             $all_content[$i]['text_headline'] = $text_headline;
             $all_content[$i]['text_text'] = $text_text;
             $all_content[$i]['timeline_uid'] = $timeline_uid;
-            $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
-            $show_files = $TadUpFiles->show_files('up_timeline_sn', true, 'small', true, false, null, null, false);
-            $all_content[$i]['list_file'] = $show_files;
+            $all_content[$i]['list_file'] = $attachments ? $attachments->item('timeline_sn', $timeline_sn, 1)->render('small', description: true) : '';
             $i++;
         }
 

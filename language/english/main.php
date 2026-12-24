@@ -32,3 +32,4 @@ define('_MD_TAD_TIMELINE_PAGE_DESC', 'Browse and manage timeline events in chron
 define('_MD_TAD_TIMELINE_BACK_LIST', 'Back to list');
 define('_MD_TAD_TIMELINE_CANCEL', 'Cancel');
 define('_MD_TAD_TIMELINE_CURRENT_EVENT', 'Current event');
+define('_MD_TAD_TIMELINE_NEED_TADTOOLS', 'This feature requires TadTools 4.1.3 or later. Please upgrade the TadTools module first.');

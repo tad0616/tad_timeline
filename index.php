@@ -1,7 +1,6 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadtools\FancyBox;
-use XoopsModules\Tadtools\TadUpFiles;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
 require __DIR__ . '/header.php';
@@ -34,8 +33,7 @@ switch ($op) {
 
     //下載檔案
     case 'tufdl':
-        $TadUpFiles = new TadUpFiles('tad_timeline');
-        $TadUpFiles->add_file_counter($files_sn, false);
+        tad_timeline_files()->downloadOrRedirect($files_sn);
         exit;
 
     case 'list_tad_timeline':

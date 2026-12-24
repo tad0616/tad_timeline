@@ -3,7 +3,8 @@ use Xmf\Request;
 use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert2;
-use XoopsModules\Tadtools\TadUpFiles;
+use XoopsModules\Tadtools\TadFiles;
+use XoopsModules\Tadtools\TadFiles\TadFilesException;
 use XoopsModules\Tadtools\Utility;
 
 /********************* 自訂函數 ********************
@@ -25,6 +26,34 @@ function tad_timeline_is_admin_page()
     $script = (string) Request::getString('SCRIPT_NAME', '', 'SERVER');
 
     return false !== strpos($script, '/admin/');
+}
+
+//附件工具，TadTools 版本不足時提示升級
+function tad_timeline_files()
+{
+    if (!class_exists(TadFiles::class)) {
+        xoops_loadLanguage('main', 'tad_timeline');
+        redirect_header(XOOPS_URL . '/', 5, _MD_TAD_TIMELINE_NEED_TADTOOLS);
+    }
+
+    return TadFiles::module('tad_timeline');
+}
+
+//儲存事件的附件並更新時間軸；有檔案不符規定時，其他資料仍會存入，再說明原因
+function tad_timeline_save_files($timeline_sn)
+{
+    $error = '';
+    try {
+        tad_timeline_files()->item('timeline_sn', $timeline_sn, 1)->saveForm('up_timeline_sn', maxWidth: 1280, thumbWidth: 320, description: '');
+    } catch (TadFilesException $e) {
+        $error = TadFiles::escape($e->getMessage());
+    }
+
+    mk_json();
+
+    if ('' !== $error) {
+        redirect_header(tad_timeline_self_url() . '?timeline_sn=' . (int) $timeline_sn, 5, $error);
+    }
 }
 
 //取得模組偏好設定網址
@@ -147,10 +176,8 @@ function tad_timeline_form($timeline_sn = '')
     $FormValidator = new FormValidator('#myForm', true);
     $FormValidator->render();
 
-    $TadUpFiles = new TadUpFiles('tad_timeline');
-    $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
-    $up_timeline_sn_form = $TadUpFiles->upform(true, 'up_timeline_sn', '1');
-    $xoopsTpl->assign('up_timeline_sn_form', $up_timeline_sn_form);
+    $attachment = tad_timeline_files()->item('timeline_sn', $timeline_sn ?: '', 1);
+    $xoopsTpl->assign('up_timeline_sn_form', $attachment->form('up_timeline_sn', maxFiles: 1));
 
     //加入Token安全機制
     require_once XOOPS_ROOT_PATH . '/class/xoopsformloader.php';
@@ -188,10 +215,9 @@ function mk_json()
         $text_headline = strip_tags($text_headline);
         $text_text = strip_tags($text_text);
 
-        $TadUpFiles = new TadUpFiles('tad_timeline');
-        $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
-        $media_url = $TadUpFiles->get_pic_file('images');
-        $media_thumb = $TadUpFiles->get_pic_file('thumb');
+        $image = tad_timeline_files()->item('timeline_sn', $timeline_sn, 1)->first();
+        $media_url = $image?->url() ?? '';
+        $media_thumb = $image?->thumbUrl() ?? '';
 
         $m = empty($month) ? '' : $month;
         $d = empty($day) ? '' : $day;
@@ -306,11 +332,7 @@ function insert_tad_timeline()
     //取得最後新增資料的流水編號
     $timeline_sn = $xoopsDB->getInsertId();
 
-    $TadUpFiles = new TadUpFiles('tad_timeline');
-    $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
-    $TadUpFiles->upload_file('up_timeline_sn', '1280', '320', '', '', true, false);
-
-    mk_json();
+    tad_timeline_save_files($timeline_sn);
 
     return $timeline_sn;
 }
@@ -344,11 +366,7 @@ function update_tad_timeline($timeline_sn = '')
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_timeline') . '` SET `year` = ?, `month` = ?, `day` = ?, `text_headline` = ?, `text_text` = ? WHERE `timeline_sn` = ?';
     Utility::query($sql, 'siissi', [$year, $month, $day, $text_headline, $text_text, $timeline_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-    $TadUpFiles = new TadUpFiles('tad_timeline');
-    $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
-    $TadUpFiles->upload_file('up_timeline_sn', '1280', '320', '', '', true, false);
-
-    mk_json();
+    tad_timeline_save_files($timeline_sn);
 
     return $timeline_sn;
 }
@@ -378,9 +396,8 @@ function delete_tad_timeline($timeline_sn = '')
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_timeline') . '` WHERE `timeline_sn` = ?';
     Utility::query($sql, 'i', [$timeline_sn]) or Utility::web_error($sql, __FILE__, __LINE__);
 
-    $TadUpFiles = new TadUpFiles('tad_timeline');
-    $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
-    $TadUpFiles->del_files();
+    //前面已確認可以刪除整筆事件，其他人上傳的附件也一併刪除
+    tad_timeline_files()->item('timeline_sn', $timeline_sn)->deleteAll(force: true);
 
     mk_json();
 }
@@ -400,7 +417,7 @@ function list_tad_timeline()
     }
     $myts = \MyTextSanitizer::getInstance();
 
-    $TadUpFiles = new TadUpFiles('tad_timeline');
+    $attachments = tad_timeline_files();
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_timeline') . '` ORDER BY `year`, `month`, `day`';
     $result = Utility::query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
@@ -427,9 +444,7 @@ function list_tad_timeline()
         $all_content[$i]['text_text'] = $text_text;
         $all_content[$i]['timeline_uid'] = $timeline_uid;
         $all_content[$i]['can_edit'] = $edit_event && tad_timeline_can_edit($timeline_uid);
-        $TadUpFiles->set_col('timeline_sn', $timeline_sn, 1);
-        $show_files = $TadUpFiles->show_files('up_timeline_sn', true, 'small', true, false, null, null, false);
-        $all_content[$i]['list_file'] = $show_files;
+        $all_content[$i]['list_file'] = $attachments->item('timeline_sn', $timeline_sn, 1)->render('small', description: true);
         $i++;
     }
 

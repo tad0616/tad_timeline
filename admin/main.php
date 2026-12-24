@@ -1,6 +1,5 @@
 <?php
 use Xmf\Request;
-use XoopsModules\Tadtools\TadUpFiles;
 /*-----------引入檔案區--------------*/
 $xoopsOption['template_main'] = 'tad_timeline_admin.tpl';
 require_once __DIR__ . '/header.php';
@@ -36,8 +35,7 @@ switch ($op) {
 
     //下載檔案
     case 'tufdl':
-        $TadUpFiles = new TadUpFiles('tad_timeline');
-        $TadUpFiles->add_file_counter($files_sn, false);
+        tad_timeline_files()->downloadOrRedirect($files_sn);
         exit;
 
     default:

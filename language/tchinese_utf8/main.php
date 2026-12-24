@@ -32,3 +32,4 @@ define('_MD_TAD_TIMELINE_PAGE_DESC', '依時間順序檢視與管理各項重要
 define('_MD_TAD_TIMELINE_BACK_LIST', '返回列表');
 define('_MD_TAD_TIMELINE_CANCEL', '取消');
 define('_MD_TAD_TIMELINE_CURRENT_EVENT', '目前事件');
+define('_MD_TAD_TIMELINE_NEED_TADTOOLS', '此功能需要 TadTools 4.1.3 以上版本，請先升級 TadTools 模組。');
