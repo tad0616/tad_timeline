@@ -32,6 +32,12 @@ function tad_timeline_is_admin_page()
 function tad_timeline_files()
 {
     if (!class_exists(TadFiles::class)) {
+        $autoloader = XOOPS_ROOT_PATH . '/modules/tadtools/preloads/autoloader.php';
+        if (is_file($autoloader)) {
+            require $autoloader;
+        }
+    }
+    if (!class_exists(TadFiles::class)) {
         xoops_loadLanguage('main', 'tad_timeline');
         redirect_header(XOOPS_URL . '/', 5, _MD_TAD_TIMELINE_NEED_TADTOOLS);
     }
