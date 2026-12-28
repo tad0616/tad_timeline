@@ -5,7 +5,7 @@ global $xoopsConfig;
 //---模組基本資訊---//
 $modversion['name'] = _MI_TAD_TIMELINE_NAME;
 // $modversion['version'] = '2.0';
-$modversion['version'] = ($_SESSION['xoops_version'] ?? 0) >= 20511 ? '3.2.2-Stable' : '3.22';
+$modversion['version'] = ($_SESSION['xoops_version'] ?? 0) >= 20511 ? '3.2.1-Stable' : '3.21';
 $modversion['description'] = _MI_TAD_TIMELINE_DESC;
 $modversion['author'] = _MI_TAD_TIMELINE_AUTHOR;
 $modversion['credits'] = _MI_TAD_TIMELINE_CREDITS;
@@ -15,9 +15,10 @@ $modversion['image'] = 'images/logo.png';
 $modversion['dirname'] = basename(__DIR__);
 
 //---模組狀態資訊---//
-$modversion['release_date'] = '2026-12-27'; // release: 2026-12-27 v3.2.1
+$modversion['release_date'] = '2026-12-28'; // release: 2026-12-28 v3.21
 // release: 2026-12-24 v3.2
 $modversion['module_website_url'] = 'http://www.tad0616.net';
+$modversion['module_github_repository'] = 'tad0616/' . basename(__DIR__);
 $modversion['module_website_name'] = _MI_TAD_TIMELINE_AUTHOR_WEB;
 $modversion['module_status'] = 'release';
 $modversion['author_website_url'] = 'http://www.tad0616.net';
